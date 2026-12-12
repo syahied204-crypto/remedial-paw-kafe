@@ -1,56 +1,81 @@
-# sv
+# Remedial PAW 2026: Full-Stack Manajemen Menu & Stok Kafe
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+| | |
+|---|---|
+| **Nama** | Ash Syahied Shiddiq |
+| **NBI** | 1462200054 |
+| **Mata Kuliah** | Remedial Praktikum Pengembangan Aplikasi Web |
 
-## Creating a project
+Aplikasi katalog menu dan manajemen stok kafe berbasis REST API dengan autentikasi JWT,
+dibangun sebagai SPA (Single Page Application).
 
-If you're seeing this, you've probably already done this step. Congrats!
+## Teknologi
 
-```sh
-# create a new project
-npx sv create my-app
+| Bagian | Teknologi |
+|---|---|
+| Backend | Node.js 22, Express 5, TypeORM, PostgreSQL 16, JWT, bcryptjs |
+| Frontend | SvelteKit 3, Svelte 5 (Runes), TypeScript, adapter-static (SPA) |
+
+## Struktur Folder
+
+```
+remedial-paw-kafe/
+├── remedial-api-kafe/   → Backend REST API (port 4000)
+└── remedial-web-kafe/   → Frontend SvelteKit (port 5173)
 ```
 
-To recreate this project with the same configuration:
+## Fitur
 
-```sh
-# recreate this project
-npx sv@1.9.0 create --template minimal --types ts --install npm remedial-web-kafe
+- Katalog menu publik dengan pencarian & filter kategori (reaktif dengan `$derived`)
+- Penanda stok Tersedia / Habis melalui class kondisional
+- Mode offline dengan data cadangan saat backend tidak aktif
+- Login admin dengan JWT dan route guard pada halaman `/admin`
+- CRUD menu (tambah, lihat, edit, hapus) dengan validasi per field dari server
+
+## Endpoint API
+
+| Method | Endpoint | Akses |
+|---|---|---|
+| GET | `/api/health` | Publik |
+| POST | `/api/auth/register` | Publik |
+| POST | `/api/auth/login` | Publik |
+| GET | `/api/menu` | Publik |
+| POST | `/api/menu` | Wajib token JWT |
+| PUT | `/api/menu/:id` | Wajib token JWT |
+| DELETE | `/api/menu/:id` | Wajib token JWT |
+
+## Cara Menjalankan
+
+### 1. Database
+```sql
+CREATE DATABASE kafe_db;
+```
+Tabel `user` dan `menu` dibuat otomatis oleh TypeORM (`synchronize: true`).
+
+### 2. Backend (Terminal 1)
+```bash
+cd remedial-api-kafe
+npm install
+copy .env.example .env      # lalu isi DB_PASSWORD dan JWT_SECRET
+npm run dev                 # http://localhost:4000
 ```
 
-## Adding features
-
-Add features to your project with `sv add`:
-
-```sh
-npx sv add
+Daftarkan akun admin pertama (PowerShell):
+```powershell
+Invoke-RestMethod -Uri http://localhost:4000/api/auth/register -Method Post -ContentType "application/json" -Body '{"email":"admin@kafe.com","password":"rahasia123"}'
 ```
 
-For example, to add Tailwind CSS:
-
-```sh
-npx sv add tailwindcss
+### 3. Frontend (Terminal 2)
+```bash
+cd remedial-web-kafe
+npm install
+copy .env.example .env
+npm run dev                 # http://localhost:5173
 ```
 
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+### 4. Build Produksi
+```bash
+npm run check
+npm run build               # menghasilkan folder build/
+npm run preview
 ```
-
-## Building
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
